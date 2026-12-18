@@ -1,0 +1,133 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>雾渡来信 · 水下邮局</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071518;color:#ece5ce;font:17px/1.85 "Songti SC",STSong,"Noto Serif CJK SC",serif}canvas,#ui{position:fixed;inset:0;width:100%;height:100%}button,input,textarea{font:inherit;color:inherit;background:#102426dc;border:1px solid #bda57570;padding:8px 17px;cursor:pointer;border-radius:3px}button:hover,button:focus-visible{border-color:#f3cd88;color:#ffd99b}button:active{transform:translateY(2px)}.gold,small{color:#dcb77c;letter-spacing:3px}.red{background:#993f2e;color:#fff3cf;letter-spacing:5px;border-color:#d38056;padding:12px 28px}header,footer{position:absolute;width:100%;display:flex;align-items:center;justify-content:space-between;padding:24px 5%;background:linear-gradient(#061417df,transparent)}footer{bottom:0;background:linear-gradient(transparent,#031316 88%);padding-top:64px}h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(56px,8vw,128px);font-weight:400;letter-spacing:.14em;line-height:1.4;text-shadow:0 4px 24px #000}h2{font-size:32px;font-weight:400;letter-spacing:5px}.cover{position:absolute;inset:0;background:linear-gradient(90deg,#041316e8,transparent 84%);display:flex;flex-direction:column;justify-content:center;padding:8%;align-items:flex-start}.seal{writing-mode:vertical;font-size:14px;border:1px solid #ff9a72;color:#ff9a72;padding:6px 2px;letter-spacing:4px;vertical-align:middle}.cover p{margin:20px 0 36px}.point{position:absolute;transform:translate(-50%,-50%);background:#081b1deb;letter-spacing:3px;border-color:#dfbb7d;white-space:nowrap}.point:before{content:'';position:absolute;bottom:calc(100% + 13px);left:calc(50% - 6px);width:12px;height:12px;transform:rotate(45deg);background:#ffe2a6;box-shadow:0 0 15px 6px #ff9d46;animation:pulse 2s infinite alternate}@keyframes pulse{to{opacity:.5}}.done{opacity:.68}.done:before{display:none}dialog{background:linear-gradient(135deg,#1c3334,#0a191e);color:inherit;border:1px solid #947d55;width:min(570px,95vw);padding:26px;max-height:92dvh;box-shadow:0 20px 90px #000}dialog::backdrop{background:#010b10b8;backdrop-filter:blur(5px)}.close{float:right}.paper{background:#e1d4b6;color:#322e25;padding:16px;white-space:pre-line;box-shadow:inset 0 0 30px #85673842;margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:12px 0}.grid{display:grid;gap:5px;margin:14px auto;width:min(100%,320px)}.grid button{aspect-ratio:1;padding:0;font-size:22px}.lit{background:#ca913e;color:#161c1d}.sel{outline:2px solid #ffcb82}input{width:155px;letter-spacing:4px}textarea{width:100%;height:120px}#msg{color:#ffb18c;text-align:center}summary{cursor:pointer;color:#eac78d}details{border-top:1px solid #ffffff26;padding:8px 0}aside{position:absolute;top:4%;right:5%}footer div{max-width:75%} @media(max-width:650px){body{font-size:15px}header,footer{padding:15px 4%}footer{padding-top:50px}button{padding:8px 10px}dialog{padding:16px}.point{letter-spacing:1px}h2{font-size:24px}header small{letter-spacing:1px}.cover{padding:6%}.seal{display:none}footer div{max-width:70%}}
+</style><canvas id=c></canvas><main id=ui></main><dialog id=d></dialog>
+<script>
+const $=id=>document.getElementById(id),ctx=c.getContext('2d'),pi=Math.PI
+let seed,rand=()=> (seed=seed*16807%2147483647)/2147483647
+function scene(k){
+let w=c.width=Math.min(2300,innerWidth*1.6),h=c.height=innerHeight*w/innerWidth,g=ctx,H=h*.73,u=Math.min(w/1350,h/810),mx=w*(.74-.06*(k%4)),my=h*.25
+seed=780+k
+function box(x,y,a,b,col){g.fillStyle=col;g.fillRect(x,y,a,b)}
+function dot(x,y,r,col,b=r){g.beginPath();g.ellipse(x,y,r,b,0,0,2*pi);g.fillStyle=col;g.fill()}
+function line(x,y,a,b,col,t=1){g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.strokeStyle=col;g.lineWidth=t;g.stroke()}
+function poly(arr,col){g.beginPath();arr.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fillStyle=col;g.fill()}
+let grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,['#102632','#15202f','#322737','#182831'][k%4]);grad.addColorStop(.8,['#91aca3','#74999e','#c79d82','#87a5a4'][k%4]);grad.addColorStop(1,'#39595a');box(0,0,w,h,grad)
+function halo(x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');dot(x,y,r,a)}
+halo(mx,my,340*u,'#fff4be85');dot(mx,my,82*u,'#fff1cd')
+for(let j=0;j<4;j++){
+let a=[],n=0;for(let x=0;x<w+4;x+=3){n=n*.96+rand()*9-4.5;let y=h*(.32+j*.105+.085*Math.sin(x/w*8+j+k)+.034*Math.cos(x/w*23+j))+n*u;a.push([x,y]);if(j>1)line(x,y,x,y-rand()*20*u,'#19373980',3)}
+poly([...a,[w,H],[0,H]],['#53717688','#37585dbb','#254349','#122f34'][j])
+for(let i=0;i<80;i++)dot(rand()*w,h*(.42+j*.09+rand()*.12),rand()*w*.29,'#e1efdc08',rand()*h*.022)}
+function lamp(x,y,s){line(x,y-s*2,x,y,'#201c19',2);halo(x,y,5*s,'#ff6c2099');dot(x,y,s,'#bc3920',s*1.35);dot(x,y,s*.73,'#ff9141',s*1.28);dot(x,y,s*.38,'#ffdc83',s*1.22);line(x,y+s,x,y+s*2.4,'#ac4828',s*.3)}
+function house(x,y,s,f){
+g.save();g.translate(x,y);g.scale(s,s)
+for(let j=0;j<f;j++){
+let a=100-j*11;box(-a,-92,a*2,95,'#0b1e22')
+for(let i=-a+12;i<a-24;i+=32){box(i,-65,24,46,rand()<.48?'#e49349':'#324041');for(let l=0;l<24;l+=6)box(i+l,-65,2,46,'#241f19');box(i,-52,24,3,'#171f20')}
+for(let i of [-a,0,a])box(i-4,-90,8,92,'#171c1b')
+let b=a+38;poly([[-b,-114],[-a,-107],[-a*.45,-145],[a*.45,-145],[a,-107],[b,-114],[a,-84],[-a,-84]],'#07191f')
+for(let i=-b;i<b;i+=6)line(i*.34,-144,i,-86-27*(i/b)**4,'#385056',1.6)
+line(-a*.52,-146,a*.52,-146,'#102026',7)
+if(!j||rand()>.65)lamp(a-6,-59,11)
+g.translate(0,-119)}
+g.restore()}
+for(let i=0;i<24;i++)house(rand()*w,H, (.18+rand()*.31)*u,1+Math.floor(rand()*2))
+house(w*.78,H,u*1.18,2+k%2);house(w*.17,H,u*.91,1+k%3)
+for(let i=0;i<100;i++){let x=w*(.27+i*.0044),y=H-u*(28+86*Math.sin(pi*i/100));box(x,y,w*.005,30*u,'#081c21');if(i%5===0)box(x,y-27*u,5*u,32*u,'#071a21');box(x,y-19*u,w*.005,4*u,'#081d20')}
+for(let x of [.27,.69]){box(x*w,H-175*u,6*u,180*u,'#061519');lamp(x*w,H-142*u,16*u)}
+for(let y=0;y<h-H;y++){let off=(rand()-.5)*(4+y*.23);g.drawImage(c,0,H-y*.94-2,w,1,off,H+y,w,1.3)}
+box(0,H,w,h-H,'#04202984')
+for(let i=0;i<800;i++)box(rand()*w,H+rand()*h*.27,rand()*50*u,1,'#cfe0c82a')
+function twig(x,y,l,a,t){let X=x+l*Math.cos(a),Y=y+l*Math.sin(a);line(x,y,X,Y,'#06151a',t*t*u*.8);if(t>1){twig(X,Y,l*.77,a+rand()*.8-.25,t-1);twig(X,Y,l*.71,a-rand()*.93,t-1)}else for(let i=0;i<6;i++)dot(X+rand()*32*u,Y+rand()*24*u,7*u,'#0b1c1cba',3*u)}
+twig(-30,h*.59,200*u,-1,8);twig(w+50,h*.51,150*u,-2,8)
+for(let i=0;i<w*h/32;i++)box(rand()*w,rand()*h,1.4,1.4,rand()<.5?'#fff3':'#0003')
+}
+const chapters=[
+['末班渡','明早六点，蓄水将淹没白蒲镇。你刚替母亲办完葬礼，却收到她十八年前寄出的挂号信。信封里只有一张回程票。','船底刻着母亲的字。「阿禾，如果你回来，先去找那台没停过的钟。」','鹭'],
+['停钟巷','钟匠的铺子没上锁。墙上十七只钟都停在同一分钟，只有柜台下还传来滴答声。','那是母亲的录音机。磁带里有人在数孩子，数到十七，忽然说，多了一个。','鱼'],
+['纸戏楼','台下摆了十七张小凳。你记得那夜母亲把你塞进戏箱，说，听见三声鼓才能出来。','箱盖里贴着合影。最后一排的女孩穿着你的雨衣，胸前的名牌却写着「小满」。','舟'],
+['听雨学堂','黑板上还留着最后一次点名。十七个名字里有你，没有小满。雨顺着窗缝打在一本作业簿上。','小满的作文只有一行。「周姨说，等办好借读证，我就能跟阿禾坐同桌了。」周姨是你母亲。','梅'],
+['倒影井','井沿有两道身高刻痕，相隔半寸。井下传来的拍击声，恰好是你们小时候约好的暗号。','是铁桶撞着井壁。桶里装着一件小雨衣和一张渡单，背面写着「第一船，十七名，含借读生一名」。','月'],
+['旧闸房','当年的报纸说，末班船载走全班，守闸人周素兰擅离职守。你一直以为母亲丢下你逃了。','值班簿里夹着母亲的自述。「小满穿着阿禾的衣服，他们把她当成了阿禾。我得回戏楼。」','雁'],
+['夜航电台','电台里有一卷未播出的采访。你按下播放，自己的童声从喇叭里传出来。「妈妈，你怎么才来？」','录音里母亲喘着气说，「你听，是小满在对岸敲鼓。她发现你没上船。」那三声鼓，你等了十八年才听懂。','灯'],
+['水下邮局','邮局的墙上钉满了寄不出去的信。一位穿旧雨衣的女人站在门口，把最后一枚邮戳递给了你。','「阿禾，我是小满。信是我昨天从退件柜里翻出来的。」信封夹层里还有一页薄纸。','桥']]
+/* 题名、证物、操作、答案、推理 */
+const puzzles=[
+['船票夹','白蒲渡 · 夜航班次\n鹭 17时05分　舟 18时40分\n鱼 16时25分　月 19时10分\n票角依次打着　舟｜鱼｜月｜鹭','按孔印顺序，取各班分钟的十位。','4210','40、25、10、05 各取左边一位。'],
+['铜铃','船夫说，水里的声音总跟岸上相反。\n岸上敲了　高 低 中 中 高 低\n水下先响最后一声，高低也要对换。','依次敲响水下的六声。','高低中中高低','先倒读成低高中中低高，再互换高低。','低中高'],
+['引渡灯','摆渡人的规矩，每按一盏，自己和上下左右的灯都反转。斜角不受影响。','点亮全部九盏灯。','@light','同一盏按两次就会抵消。试着先处理第一排。'],
+['怀表','停电时，钟楼的钟比真时刻快了 17 分钟。\n怀表又比钟楼慢 8 分钟。\n怀表停在夜里 9 时 04 分。','还原停电时刻，输入24小时制四位数字。','2055','怀表比真时刻快 9 分钟，注意跨小时。'],
+['更签','夜巡从北门开始，始终面朝前进方向。\n面北起步，向右转，再掉头，再左转，最后右转。每次转身后盖一个方位印。','依次盖下四枚印。','东西南西','第一次右转朝东，掉头朝西。面西时左手朝南。','东南西北'],
+['齿轮盘','四枚指针起初都朝北。每拨一个，它和右邻一起顺时针转一格，最右的邻居是最左。','将指针调成　→ ↓ ← ↓','@gear','先把第一枚拨一次，观察第二枚还差几格。'],
+['戏单','开场次序写在扇背。\n伞紧跟在鼓之后。琴比鼓早，扇比琴早。面具压轴。','从头至尾排出五件道具。','扇琴鼓伞面','先固定末尾的面具，再安放鼓伞这一对。','面伞扇鼓琴'],
+['锣鼓谱','鼓经　● 为一拍，○ 为休止。\n甲 ●○●●　乙 ○●●○\n丙 ●●○○　丁 ○○●●\n两人合奏，同响相消，独响记一。','先甲乙合奏，再丙丁合奏。输入八位 0 或 1。','11011111','逐列比较，符号不同写 1，相同写 0。'],
+['脸谱匣','十二张反扣的戏牌，两张相同就能揭去。','找出六对戏牌。','@pair','记住每行左端的牌，逐列排除。'],
+['座次表','四人横坐，面向你。\n禾不靠边，满在禾的左邻。\n松在竹右边，竹不靠边。','按你看到的从左到右排列。','满禾竹松','禾若在第三位，竹就只能靠边。','禾竹松满'],
+['算术本','不同图形可以代表相同的正整数。\n○ ＋ ○ ＋ △ ＝ 17\n△ ＋ □ ＝ 12\n□ ＋ ○ ＝ 10','按 ○ △ □ 的顺序输入三个数字。','575','由后两式可知三角比圆大 2。'],
+['活字盘','先生的字帖写着「山高月小，水落石出」。最后一格留白。','点击空格相邻的字，按行恢复字帖。','@slide','先拼第一行，再拼左列。可以随时复原。'],
+['井绳','井深 11 尺。蜗牛白天向上爬 4 尺，夜里下滑 2 尺。\n另有一只在 16 尺深的井里，白天爬 5 尺，夜里下滑 3 尺。','分别在第几天出井？各填两位，先浅后深。','0507','到达井口当天不再下滑。第四夜后第一只在 8 尺处。'],
+['倒刻碑','石上刻着九宫方位。\n８　１　６\n３　５　７\n４　９　２\n水中倒影上下颠倒。以倒影中央为起点，走：上、右、下、下、左、左。','记录每步落点，不含起点。','927618','倒影第一排变成 4、9、2。'],
+['量水坛','八升坛装满，五升、三升坛空着。每次必须倒到源坛空或目标坛满。','依次点源坛和目标坛，分成两份四升。','@pour','先把五升坛倒满，再用它灌满三升坛，留下两升。'],
+['闸门锁','密码由三个互不相同的数字组成，可含 0。每行说的命中数都恰好准确。\n682　一位正确且位置正确\n614　一位正确但位置错\n206　两位正确但位置都错\n738　全错\n780　一位正确但位置错','还原三位密码。','042','排除 7、3、8。0 存在且不在第二、第三位。'],
+['水尺','上游每分钟进水 7 格，东闸每分钟排水 5 格，西闸每分钟排水 9 格。\n起始 30 格，先只开东闸 6 分钟，再两闸齐开 4 分钟，最后全关 3 分钟。进水一直不停。','依次输入三个阶段末的水位，每段两位。','421435','第一段净增 12，第二段净减 28，最后只进水。'],
+['压闸砣','四只铁环从左柱移到右柱。每次只能移动顶环，大环不能压在小环上。','点选起柱和落柱，移走全部铁环。','@tower','先借右柱把三个小环移到中柱。最小环每隔一步移动一次，按左→中→右→左循环。'],
+['电报码','短波 ·　长波 —\n灯 ·—　桥 —··　舟 ···　鹭 ——　鱼 —·\n来电　—· / ··· / —— / ·— / —·· / —·','按分隔符译出六字电文。','鱼舟鹭灯桥鱼','每一段独立查表，第一段与最后一段相同。','舟鹭灯鱼桥'],
+['回声带','四段磁带长度分别为 13、21、34、55 秒。按原顺序拼接，相邻两段各重叠 3 秒。\n播放两遍，中间空白 7 秒。','总时长是多少？输入两位分、两位秒。','0355','每遍有三个接缝。每遍 114 秒，两遍另加 7 秒。'],
+['天线阵','从左上角出发，每步只能走到上下左右相邻的空格。避开黑墙，每格只经过一次，最后停在右下。','铺满线路。点末端可以退一步。','@path','沿上边走到头。遇到只能一进一出的格子，优先保留它的两条边。'],
+['邮戳柜','柜门刻字：先找第一、第五、第三、第七夜留下的印，再找第二、第六、第四夜。\n旧印都收在手记里。','照顺序复原七枚印。','鹭月舟灯鱼雁梅','按手记中章节的序号查找，先取第 1、5 夜。','灯月梅鹭鱼舟雁'],
+['退件格','旧邮格按行排列。\n１　２　３　４\n５　６　７　８\n９　０　甲　乙\n先将整盘顺时针转九十度，再把转好的每一行左右翻转。','按新盘的第一行、第三行依次读出六格。','15937甲','旋转后第一行是 9、5、1。翻转后相当于读原盘的列。','0123456789甲乙'],
+['封缄','最后的封印是一张五行五列的图。数字是每行或每列连续墨格的长度，多段之间至少空一格。\n行（从上到下）　1 1 ／ 5 ／ 5 ／ 3 ／ 1\n列（从左到右）　2 ／ 4 ／ 4 ／ 4 ／ 2','点击格子涂墨，拼出信末的图案。','@ink','第二、三行全涂。两侧列已经满了，第四行只能居中。']]
+const key='wudu-1',fresh=()=>({k:0,won:[],note:'',end:[]})
+let s=fresh(),started=false,A,music,muted=false,idx,B,sel,entry
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('status').textContent='仅本次有效'}}
+function tone(f,t=.6,v=.065){if(!A||muted)return;let o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+t);o.start();o.stop(A.currentTime+t)}
+function sound(){if(!A){try{A=new (window.AudioContext||window.webkitAudioContext)();let n=0;music=setInterval(()=>{if(!document.hidden){let f=[196,293.66,392,440,330,293.66,220,246.94][n++%8];tone(f,4,.028);tone(f/2,5,.034)}},2650)}catch{}}tone(392)}
+let btn=(t,a,cl='')=>`<button class="${cl}" onclick="${a}">${t}</button>`,num=n=>String(n).padStart(2,'0'),has=i=>s.won.includes(i),ch=()=>chapters[s.k]
+function openD(t,html){d.innerHTML=btn('×','d.close()','close')+'<small>白蒲镇　／　'+num(s.k+1)+'</small><h2>'+t+'</h2>'+html;if(!d.open)d.showModal();d.scrollTop=0}
+function cover(){started=false;scene(0);ui.innerHTML=`<div class=cover><small>白 蒲 镇　·　一 九 九 八</small><h1>雾渡来信<span class=seal>水下邮局</span></h1><p>天亮前，镇上还有一封信要送。<br>收信人是十八年前的你。</p>${btn(s.won.length?'继续寻信　→':'登上夜渡　→','start()','red')}<br><small>八章　 /　 二十四谜　 /　 约一小时</small></div>`}
+function start(){started=true;sound();scene(s.k);main()}
+function main(){let k=s.k,n=[0,1,2].filter(i=>has(k*3+i)).length
+ui.innerHTML=`<header><div><small>第 ${num(k+1)} 章　·　${n} / 3</small><h2>${ch()[0]}</h2></div><div>${btn(muted?'静音':'有声','muted=!muted;main()')} ${btn('手记 '+s.won.length,'book()')}</div></header>`+[0,1,2].map((x)=>{let i=k*3+x;return `<div style="position:absolute;left:${[19,49,79][x]}%;top:${[55,68,46][x]}%">${btn((has(i)?'✓ ':'')+puzzles[i][0],'play('+i+')','point '+(has(i)?'done':''))}</div>`}).join('')+`<footer><div><small id=status>${n===3?'获得邮戳　〔'+ch()[3]+'〕':'调查三处光点 · 解谜后自动存档'}</small><br>${ch()[n===3?2:1]}</div>${n===3?btn(k===7?'拆信':'前往下章','next()','red'):btn('离开','cover()')}</footer>`}
+function next(){if(s.k===7)return ending();s.k++;save();scene(s.k);main();tone(294,2)}
+function ending(){openD('信纸的背面',`<div class=paper>阿禾：\n那晚你问我，为什么不先叫你的名字。我一直没答。\n我怕我一喊，小满就得把雨衣脱下来，从船上下来。那船只肯接名册上的人。\n我想，我会游水，回去一趟就好。可后来好些年，听见下雨我都怕。你也怕吧。\n妈没能当面跟你说声对不起。\n　　　　　　　　　素兰</div>天快亮了。你手上还有最后一张空白明信片。<div class=row>${btn('寄往对岸的小满','finish(0)')}${btn('寄给小时候的我','finish(1)')}</div>`)}
+function finish(x){if(!s.end.includes(x))s.end.push(x);save();tone(523,4);openD(['鼓声过江','天亮以前'][x],'<p>'+['你写下「明天来我家吃饭，坐我旁边」。小满接过去，拿指节在船舷上轻轻敲了三下。这一回，你也敲了三下。','你写下「可以出来了」。船开过戏楼屋脊，你把明信片折成纸船放下。十八年来，你第一次在雨声里睡着了。'][x]+'</p><p class=gold>终章　·　24 / 24　　结局 '+s.end.length+' / 2</p>'+btn('重读来信','ending()')+' '+btn('返回封面','d.close();cover()'))}
+function book(){openD('随身手记',chapters.map((a,i)=>i>s.k?'':`<details><summary>${num(i+1)}　${a[0]}　${[0,1,2].every(j=>has(i*3+j))?'〔'+a[3]+'〕':''}</summary>${a[1]}<br>${[0,1,2].every(j=>has(i*3+j))?a[2]:''}</details>`).join('')+'<p>草稿 · 自动保存在本机浏览器</p><textarea id=note oninput="s.note=this.value;save()"></textarea>'+btn('重新开始','restart()'));$('note').value=s.note}
+function restart(){if(confirm('清除本局进度和手记？')){s=fresh();save();d.close();start()}}
+const dist=(i,j,n)=>Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n)),walls=[5,6,18,19],ink='0101011111111110111000100'
+let solutions={light:'从初始状态按第 1、3、5、8 格（按行编号）。',gear:'从初始状态依次拨 1、2、3、3。',slide:'依次点空格的右、上、左、下、下、右、上、左、左、下、右、上、左、上、右、下、右、下邻格。',pour:'8→5，5→3，3→8，5→3，8→5，5→3，3→8（按容量）。',tower:'左中、左右、中右、左中、右左、右中、左中、左右、中右、中左、右左、中右、左中、左右、中右。',path:'从左上走：右右右右、下下、左上左、下下、左上左、下下、右右右右。',ink:'按行涂第 2、4 格；全行；全行；第 2 至 4 格；第 3 格。'}
+function play(i){idx=i;sel=-1;entry='';let t=puzzles[i][3].slice(1);B=({light:Array.from({length:9},(_,j)=>1-[0,2,4,7].filter(x=>dist(x,j,3)<=1).length%2),gear:[0,0,0,0],slide:[...'小月落出 山高水石'],pair:[...'旦生净末丑鼓净丑生鼓旦末'],pour:[8,0,0],tower:[[4,3,2,1],[],[]],path:[0],ink:Array(25).fill(0)})[t];if(t==='pair'){solutions.pair='按行从 1 编号：1和11、2和9、3和7、4和12、5和8、6和10。'}
+let [name,clue,task,a,hint,opts]=puzzles[i]
+openD(name,`<div class=paper>${clue}</div>${task}${i===21?'<p class=gold>'+chapters.slice(0,7).map((v,j)=>(j+1)+v[3]).join('　')+'</p>':''}<div id=board></div><div id=msg></div><div class=row>${btn('复原','play(idx)')}${btn('查看提示',"$('hint').hidden=false;d.scrollTop=d.scrollHeight")}</div><div hidden id=hint>${hint}<details><summary>查看完整解法</summary>${B?solutions[t]:a}</details></div>`)
+if(B)draw();else{$('board').innerHTML=(opts?'<div class=row>'+[...opts].map(x=>btn(x,"add('"+x+"')")).join('')+'</div>':'')+`<div class=row><input id=ans aria-label=答案 maxlength=${a.length} ${opts?'readonly':'inputmode=numeric'} placeholder="${a.length} 位" onkeydown="if(event.key==='Enter')check()">${opts?btn('撤销',"$('ans').value=$('ans').value.slice(0,-1)") : ''}${btn('核对','check()','red')}</div>`}}
+function add(x){let el=$('ans');if(el.value.length<el.maxLength)el.value+=x;tone(220+Math.max(0,puzzles[idx][5].indexOf(x))*73)}
+function check(){if($('ans').value===puzzles[idx][3])win();else{$('msg').textContent='没有回应，再检查一下顺序。';$('ans').select();tone(106)}}
+function win(){if(!has(idx))s.won.push(idx);save();main();tone(440);setTimeout(()=>tone(659,1.7),175);openD('机关已解','<p>'+pieces[idx]+'</p>'+btn('返回 · '+ch()[0],'d.close()','red'))}
+const pieces=['票根上有两个孩子的指印。','铃舌拴着一根红毛线。你也有过这样的手套。','河雾散开，钟楼露出了屋尖。','表盖里夹着母亲年轻时的照片。','夜巡簿上，那天的签名被雨水洇透了。','滴答声从柜台下传来。','扇面背后写着两个歪歪扭扭的「禾」。','三声闷响。你不自觉地屏住了气。','戏箱的锁扣弹开了。','你身旁的课桌上有一小块没落灰的地方。','作业本上有两种笔迹。','最后一块活字下压着一张借读申请。','井绳上打着只有你会系的结。','水面映出一角红布。','铁桶升了上来。','锁芯里掉出半张剪报。','水尺上留着十八年前的洪痕。','铁门后是一摞发霉的值班簿。','接收机里响起遥远的水声。','磁带接上了，你听见自己在哭。','电台红灯最后亮了一次。','七枚邮戳拼成一条回家的路。','退件格角落有一张没写地址的明信片。','封蜡碎了。纸上是你熟悉的字。']
+function draw(){let t=puzzles[idx][3].slice(1),n=({gear:4,pair:4,path:5,ink:5})[t]||3
+$('board').innerHTML='<div class=grid style="grid-template-columns:repeat('+n+',1fr)">'+Array.from({length:t==='path'?25:B.length},(_,i)=>{
+let v=B[i],x=v,on=false
+switch(t){
+case'gear':x='↑→↓←'[v];break
+case'light':x=v?'☀':'○';on=v;break
+case'ink':x=v?'◆':'·';on=v;break
+case'pair':x=v?(i===sel?v:'？'):'✓';on=!v;break
+case'pour':x=v+' / '+[8,5,3][i];break
+case'tower':x='<div style="display:flex;flex-direction:column-reverse;align-items:center;height:62px;border-bottom:2px solid #ad9059">'+v.map(a=>'<div style="margin:2px;width:'+a*22+'%;background:#d89e58;height:10px"></div>').join('')+'</div>';break
+case'path':on=B.includes(i);x=walls.includes(i)?'■':on?B.indexOf(i)+1:i===24?'终':'·';break}
+return btn(x,'move('+i+')',(on?'lit ':'')+(sel===i?'sel':''))
+}).join('')+'</div>'}
+function move(i){let t=puzzles[idx][3].slice(1),ok=false; tone(230+i*13,.32);$('msg').textContent=''
+switch(t){
+case'light':B=B.map((v,j)=>dist(i,j,3)<=1?1-v:v);ok=B.every(Boolean);break
+case'gear':B[i]=(B[i]+1)%4;B[(i+1)%4]=(B[(i+1)%4]+1)%4;ok=B.join('')==='1232';break
+case'ink':B[i]=1-B[i];ok=B.join('')===ink;break
+case'slide':{let j=B.indexOf(' ');if(dist(i,j,3)===1)[B[j],B[i]]=[B[i],B[j]];ok=B.join('')==='山高月小水落石出 ';break}
+case'pair':if(!B[i]||sel===i)return;if(sel<0)sel=i;else{if(B[i]===B[sel])B[i]=B[sel]='';else $('msg').textContent=B[sel]+' 与 '+B[i]+' 不同';sel=-1}ok=!B.some(Boolean);break
+case'path':if(i===B.at(-1)&&B.length>1)B.pop();else if(!walls.includes(i)&&!B.includes(i)&&dist(i,B.at(-1),5)===1)B.push(i);ok=B.length===21&&i===24;if(i===24&&!ok)$('msg').textContent='还有空格，点终点退回。';break
+case'pour':if(sel<0)sel=i;else{let a=Math.min(B[sel],[8,5,3][i]-B[i]);B[sel]-=a;B[i]+=a;sel=-1}ok=B.join('')==='440';break
+case'tower':if(sel<0){if(B[i].length)sel=i}else{if(!B[i].length||B[i].at(-1)>B[sel].at(-1))B[i].push(B[sel].pop());else if(i!==sel)$('msg').textContent='大环不能压小环。';sel=-1}ok=B[2].length===4;break}
+if(ok)win();else draw()}
+onresize=()=>scene(started?s.k:0);cover()
+</script></html>
